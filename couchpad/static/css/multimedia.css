@@ -1,0 +1,9 @@
+.ses{display:grid;gap:10px}
+.ses .app{color:var(--mut);font-size:.8rem;display:flex;justify-content:space-between}
+.ses .ti{font-weight:600;font-size:1.05rem;overflow-wrap:anywhere}
+.ses .ar{color:var(--mut);overflow-wrap:anywhere}
+.ses{background:radial-gradient(420px 180px at 0 0,rgba(255,255,255,.05),transparent),var(--card)}
+.ses .ti{font-size:1.2rem!important;letter-spacing:-.01em}
+.ctl{display:flex;gap:14px;align-items:center;justify-content:center;margin-top:6px}
+.ctl button{width:56px;height:56px;padding:0;border-radius:50%;font-size:1.25rem;display:grid;place-items:center}
+.ctl .pp{width:72px;height:72px;font-size:1.6rem;background:var(--grad);border-color:transparent;color:var(--on);box-shadow:0 12px 26px -12px var(--glow)}

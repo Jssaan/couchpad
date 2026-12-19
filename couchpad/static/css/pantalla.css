@@ -1,0 +1,3 @@
+#shot{width:100%;border-radius:14px;border:1px solid var(--line);display:block;background:#000}
+#mons{flex-wrap:wrap}#mons button{padding:9px 12px;font-size:.85rem;border-radius:99px}
+#snap{padding:15px}

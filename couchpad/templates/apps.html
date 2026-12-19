@@ -1,0 +1,8 @@
+{% extends "page.html" %}
+{% block title %}Apps abiertas{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/page.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/apps.css') }}">{% endblock %}
+{% block content %}
+<div id="list" style="display:grid;gap:12px"><div class="card mut">Cargando...</div></div>
+<div id="msg"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/apps.js') }}"></script>{% endblock %}

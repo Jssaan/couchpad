@@ -1,0 +1,24 @@
+# --- Datos del usuario: NUNCA se suben (contraseña, clave de sesión, historial)
+config.json
+config.tmp
+activity.db*
+*.log
+
+# --- Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# --- Builds (PyInstaller)
+build/
+dist/
+*.spec
+
+# --- Editores / sistema
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini

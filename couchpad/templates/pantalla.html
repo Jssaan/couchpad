@@ -1,0 +1,13 @@
+{% extends "page.html" %}
+{% block title %}Pantalla{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/page.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/pantalla.css') }}">{% endblock %}
+{% block content %}
+<div class="card" style="display:grid;gap:10px">
+<div class="row" id="mons"></div>
+<button id="snap" class="primary">📸 Capturar</button>
+</div>
+<div class="card" id="imgC" hidden><a id="full" target="_blank"><img id="shot" alt="Captura de pantalla"></a>
+<div class="mut" id="when" style="margin-top:6px;text-align:center"></div></div>
+<div id="msg"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/pantalla.js') }}"></script>{% endblock %}

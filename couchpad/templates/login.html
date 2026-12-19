@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">{% endblock %}
+{% block body %}
+<form method="post" class="card">
+<div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#111113" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+<h2>Couchpad</h2><div class="sub">Ingresá tu contraseña para continuar</div>
+<input type="password" name="password" placeholder="Contraseña" autofocus autocomplete="current-password">
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<button class="primary">Entrar</button></form>
+{% endblock %}

@@ -1,0 +1,46 @@
+/* Esta página usa su propia barra de arriba, sin el encabezado común */
+header{display:none}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg)}
+main{max-width:none;margin:0;padding:0;display:block}
+button{touch-action:manipulation}
+#ctl{height:var(--app-h,100vh);overflow:hidden;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#ctl>*{flex:none}
+.top{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.back{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--card2);border:1px solid var(--line2)}
+.back svg{width:18px;height:18px}
+.ttl{flex:1;margin:0;font-size:1.1rem;font-weight:650}
+#zb{flex:none;min-width:52px;height:40px;padding:0 10px;border-radius:12px;font-weight:600;font-variant-numeric:tabular-nums}
+/* la pantalla: ancho completo y alto según la proporción del monitor (sin bordes) */
+.scr{position:relative;overflow:hidden;background:#000;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#shot{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none}
+#shot.smooth{transition:transform .25s ease-out}
+.scr .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:.85rem}
+/* lo de abajo: alto exacto calculado por código, adentro una grilla */
+.area{display:grid;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));grid-template-rows:minmax(0,1fr) auto;min-width:0}
+.padrow{display:grid;grid-template-columns:1fr 44px;gap:8px;min-height:0}
+#pad{min-height:0;overflow:hidden;border-radius:20px;border:1px solid var(--line2);
+  background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(255,255,255,.025) 23px 24px),
+  repeating-linear-gradient(90deg,transparent 0 23px,rgba(255,255,255,.025) 23px 24px),var(--card);
+  touch-action:none;user-select:none;-webkit-user-select:none;display:grid;place-items:center;color:var(--mut);font-size:.75rem;line-height:1.6;text-align:center;padding:10px}
+#pad.drag{border-color:rgba(255,255,255,.4)}
+.strip{min-height:0;border-radius:20px;border:1px solid var(--line2);touch-action:none;user-select:none;-webkit-user-select:none;
+  background:repeating-linear-gradient(0deg,transparent 0 14px,rgba(255,255,255,.08) 14px 16px),var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 0;color:var(--mut)}
+.strip svg{width:16px;height:16px}
+.strip.on{border-color:rgba(255,255,255,.4);color:var(--fg)}
+#kbA{display:grid;gap:8px;min-width:0}
+.quick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.quick::-webkit-scrollbar{display:none}
+.quick button,.keys button{flex:none;padding:10px 13px;font-size:.85rem;border-radius:11px;background:rgba(255,255,255,.05);border-color:var(--line)}
+.quick button.on{background:var(--grad);border-color:transparent;color:var(--on)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.keys button{padding:10px 0;font-size:.8rem}
+#kb{width:100%}
+#pad{font-size:.72rem}
+/* celular horizontal: pantalla a la izquierda, controles a la derecha */
+#ctl.land{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr}
+#ctl.land .top{grid-column:1/3}
+#ctl.land .scr{grid-row:2;margin:0 0 0 10px;border-radius:12px}
+#msg{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:20;margin:0;min-height:0;
+  max-width:90vw;padding:9px 14px;border-radius:99px;background:rgba(33,33,35,.94);border:1px solid var(--line2);color:var(--fg)}
+#msg:empty{display:none}

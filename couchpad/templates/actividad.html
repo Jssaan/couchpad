@@ -1,0 +1,12 @@
+{% extends "page.html" %}
+{% block title %}Actividad{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/page.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/actividad.css') }}">{% endblock %}
+{% block content %}
+<div class="card"><div class="row">
+<label class="row" style="align-items:center;gap:10px;flex:2;font-weight:500;cursor:pointer"><input type="checkbox" id="logToggle"> Registrar actividad</label>
+<button id="clear" class="soft-bad" style="flex:none;font-size:.85rem;padding:10px 12px">Borrar historial</button>
+</div></div>
+<div class="card"><ul id="list"><li class="mut">Cargando...</li></ul></div>
+<div id="msg"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/actividad.js') }}"></script>{% endblock %}

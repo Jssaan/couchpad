@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+{% if csrf %}<meta name="csrf" content="{{ csrf }}">{% endif %}
+<title>{% block title %}{% endblock %}{% if self.title() %} · {% endif %}Couchpad</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+{% block body %}{% endblock %}
+{% if csrf %}<script src="{{ url_for('static', filename='js/common.js') }}"></script>{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

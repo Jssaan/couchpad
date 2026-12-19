@@ -1,0 +1,8 @@
+.app{display:grid;gap:6px}
+.app .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.app .n{font-weight:600}
+.app .meta{color:var(--mut);font-size:.8rem}
+.tag{font-size:.7rem;font-weight:600;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.08);color:var(--mut);margin-left:6px;white-space:nowrap;vertical-align:middle}
+.tag.on{background:rgba(255,255,255,.14);color:var(--fg)}
+.app li{padding:6px 0}
+.app li span{overflow:hidden;text-overflow:ellipsis}

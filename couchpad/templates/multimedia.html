@@ -1,0 +1,10 @@
+{% extends "page.html" %}
+{% block title %}Multimedia{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/page.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/multimedia.css') }}">{% endblock %}
+{% block content %}
+<div id="list" style="display:grid;gap:12px"><div class="card mut">Cargando...</div></div>
+<div class="card" id="volC" hidden><div class="lbl"><span>Volumen</span><span id="volT"></span></div>
+<input type="range" id="vol" min="0" max="100"><div class="row"><button id="mute">Silenciar</button></div></div>
+<div id="msg"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/multimedia.js') }}"></script>{% endblock %}

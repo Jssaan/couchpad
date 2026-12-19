@@ -1,0 +1,123 @@
+# Couchpad
+
+**Control your Windows PC from your phone, over your home Wi‑Fi.**
+Live screen with tap-to-click, touchpad and keyboard, power controls with a
+cancel window, media keys, apps, processes and system resources — all from
+the phone's browser, no app to install.
+
+[Leer en español](README.es.md)
+
+> The interface is currently in Spanish. English is on the roadmap.
+
+## Features
+
+- **Remote control** — live view of your screen, full phone width. Tap the
+  image to click right there, long-press for right click, pinch to zoom (the
+  view follows the mouse pointer). Touchpad with scroll strip, special keys
+  and live typing.
+- **Power** — shut down, restart, sleep, lock, or schedule them. Every action
+  waits 15 s and shows a notification on the PC with a **Cancel** button.
+- **Media** — what's playing (Spotify, YouTube, VLC…), play/pause/next and volume.
+- **Open apps** — visible windows grouped by app, with CPU/RAM, close button.
+- **Resources** — CPU, RAM, disk, battery, network.
+- **Processes** — sortable list; system processes are protected.
+- **Screenshot** — capture any monitor on demand.
+- **Activity** — optional log of apps opened/closed (process names only, never keystrokes).
+
+## Requirements
+
+- Windows 10 or 11
+- Python 3.10+ (an installer is planned, see the roadmap)
+- Phone and PC on the same network
+
+## Install (from source)
+
+```powershell
+git clone https://github.com/<you>/couchpad.git
+cd couchpad
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python -m couchpad
+```
+
+The first run asks for a password (min. 8 characters) and prints the address
+to open on your phone, e.g. `http://192.168.0.15:8765`. A tray icon appears
+next to the clock.
+
+### Windows Firewall
+
+If the phone can't connect, allow the port once (as administrator) and make
+sure your Wi‑Fi network is set to **Private**:
+
+```powershell
+netsh advfirewall firewall add rule name="Couchpad" dir=in action=allow protocol=TCP localport=8765 profile=private
+```
+
+### Start with Windows (on demand)
+
+`launcher.py` is a tiny standard-library "doorman" (~15 MB RAM, 0 % CPU) that
+waits for your phone. When you open the page it starts Couchpad, which shuts
+itself down after a few minutes without use. Create a shortcut in
+`shell:startup` that runs:
+
+```
+<repo>\.venv\Scripts\pythonw.exe "<repo>\launcher.py"
+```
+
+## Security
+
+- Local network only: requests from public IPs are rejected. **Do not**
+  forward the port on your router.
+- Password stored as a hash; 5 failed attempts lock the login for 5 minutes.
+- Session cookie is HttpOnly/SameSite, every action requires a CSRF token,
+  and a strict Content Security Policy only allows Couchpad's own scripts.
+- Traffic is plain HTTP inside your network — use it on networks you trust.
+- While Couchpad runs, its tray icon is always visible on the PC.
+
+Your data (config, activity log) lives in `%APPDATA%\Couchpad`, never in the
+repository.
+
+## Lightweight by design
+
+Idle CPU ~0 %. Every screen only polls while it's open and visible on the
+phone. Runs at low priority with Windows 11 EcoQoS, so it never steals
+performance from a game.
+
+## Project layout
+
+```
+couchpad/
+  app.py          web server, security headers, pages
+  auth.py         login, CSRF, lockout
+  core.py         shared state (config, idle tracking)
+  config.py       data folder and settings (standard library only)
+  api/            JSON endpoints: power, system, media, remote
+  winapi/         everything that talks to Windows
+  templates/      HTML (Jinja)
+  static/         CSS and JS, one file per screen
+  tray.py         tray icon / on-demand mode
+  launcher.py     the "doorman"
+  countdown_popup.py  the cancel notification on the PC
+tests/            pytest suite (uses a temporary data folder)
+```
+
+## Development
+
+```powershell
+.venv\Scripts\pip install -r requirements-dev.txt
+.venv\Scripts\python -m pytest
+.venv\Scripts\python -m pyflakes couchpad tests
+```
+
+## Roadmap
+
+1. ~~Clean project structure~~
+2. **Easy first run** — welcome window with a QR code, phone pairing approved
+   on the PC, list of paired devices, "Show QR" in the tray.
+3. **Installer** — one `.exe` that sets up the firewall rule and autostart;
+   builds published automatically on GitHub Releases.
+4. HTTPS, English UI, macOS.
+
+## License
+
+[MIT](LICENSE)

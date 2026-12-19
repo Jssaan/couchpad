@@ -1,0 +1,8 @@
+{# Página de una sección: encabezado con "volver" + contenido #}
+{% extends "base.html" %}
+{% block body %}
+<main>
+<header><a href="/" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a><h1>{{ self.title() }}</h1></header>
+{% block content %}{% endblock %}
+</main>
+{% endblock %}

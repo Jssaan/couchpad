@@ -1,0 +1,10 @@
+{% extends "page.html" %}
+{% block title %}Procesos{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/page.css') }}">{% endblock %}
+{% block content %}
+<div class="card"><div class="lbl"><span id="count"></span><span id="sortHint" class="mut">Tocá un encabezado para ordenar</span></div>
+<table><thead><tr><th data-k="name">Nombre</th><th data-k="cpu">CPU</th><th data-k="mb">RAM</th><th></th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<div id="msg"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/procesos.js') }}"></script>{% endblock %}

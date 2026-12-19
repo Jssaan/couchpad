@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/portal.css') }}">{% endblock %}
+{% block body %}
+<main>
+<header><div class="hi"><small><i></i>Conectado a tu PC</small><h1>Couchpad</h1></div><button id="out">Salir</button></header>
+<div class="grid">
+<a class="card tile" href="/energia"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg></div><div class="t">Energía</div><div class="d">Apagar, bloquear, programar</div></a>
+<a class="card tile" href="/control"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/></svg></div><div class="t">Control remoto</div><div class="d">Ver la pantalla, mouse y teclado</div></a>
+<a class="card tile" href="/apps"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><div class="t">Apps abiertas</div><div class="d">Ventanas abiertas ahora</div></a>
+<a class="card tile" href="/recursos"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div class="t">Recursos</div><div class="d">CPU, RAM, disco, red</div></a>
+<a class="card tile" href="/procesos"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></div><div class="t">Procesos</div><div class="d">Lista completa, cerrar uno</div></a>
+<a class="card tile" href="/pantalla"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div><div class="t">Pantalla</div><div class="d">Ver qué hay en el monitor</div></a>
+<a class="card tile" href="/multimedia"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div><div class="t">Multimedia</div><div class="d">Qué suena, pausa, volumen</div></a>
+<a class="card tile" href="/actividad"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="t">Actividad</div><div class="d">Historial de apps y eventos{{ '' if log_on else ' (apagado)' }}</div></a>
+</div>
+</main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/portal.js') }}"></script>{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "page.html" %}
+{% block title %}Recursos{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/page.css') }}">{% endblock %}
+{% block content %}
+<div class="card"><div class="lbl"><span>CPU</span><span id="cpuT"></span></div><div class="bar"><i id="cpuB"></i></div></div>
+<div class="card"><div class="lbl"><span>RAM</span><span id="ramT"></span></div><div class="bar"><i id="ramB"></i></div></div>
+<div class="card"><div class="lbl"><span>Disco</span><span id="dskT"></span></div><div class="bar"><i id="dskB"></i></div></div>
+<div class="card" id="batC" hidden><div class="lbl"><span>Batería</span><span id="batT"></span></div><div class="bar"><i id="batB"></i></div></div>
+<div class="card"><div class="lbl"><span>Red</span><span id="netT"></span></div></div>
+<div class="card"><div class="lbl"><span>En línea hace</span><span id="up"></span></div></div>
+<div class="card" id="volC" hidden><div class="lbl"><span>Volumen</span><span id="volT"></span></div>
+<input type="range" id="vol" min="0" max="100"><div class="row"><button id="mute">Silenciar</button></div></div>
+<div id="msg"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/recursos.js') }}"></script>{% endblock %}

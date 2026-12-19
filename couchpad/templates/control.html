@@ -1,0 +1,33 @@
+{% extends "page.html" %}
+{% block title %}Control remoto{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/page.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/control.css') }}">{% endblock %}
+{% block content %}
+<div id="ctl">
+<div class="top">
+<a class="back" href="/" aria-label="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
+<h1 class="ttl">Control remoto</h1>
+<button id="zb" title="Zoom">1×</button>
+</div>
+<div class="scr" id="scr"><img id="shot" alt=""><div class="ph" id="ph">Cargando la pantalla...</div></div>
+<div class="area" id="area">
+<div class="padrow"><div id="pad">1 dedo: mover · tocar: clic · 2 dedos: scroll<br>tocar con 2 dedos: clic derecho<br>doble toque y arrastrar: arrastrar</div>
+<div class="strip" id="strip" aria-label="Scroll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></div></div>
+<div id="kbA">
+<div class="keys" id="more" hidden>
+<button data-k="alt+tab">Alt+Tab</button><button data-k="win">Win</button><button data-k="win+d">Escritorio</button><button data-k="delete">Supr</button>
+<button data-k="ctrl+z">Deshacer</button><button data-k="ctrl+a">Todo</button><button data-k="ctrl+x">Cortar</button><button data-k="ctrl+f">Buscar</button>
+<button data-k="home">Inicio</button><button data-k="end">Fin</button><button data-k="pgup">RePág</button><button data-k="pgdn">AvPág</button>
+<button data-k="f5">F5</button><button data-k="f11">F11</button><button data-k="alt+f4">Alt+F4</button><button data-k="space">Espacio</button>
+</div>
+<div class="quick">
+<button data-k="esc">Esc</button><button data-k="tab">Tab</button><button data-k="backspace">⌫</button><button data-k="enter">Enter ↵</button>
+<button data-k="left">←</button><button data-k="up">↑</button><button data-k="down">↓</button><button data-k="right">→</button>
+<button data-k="ctrl+c">Copiar</button><button data-k="ctrl+v">Pegar</button><button id="moreBtn">⋯ Más</button>
+</div>
+<input id="kb" placeholder="Escribí acá: va directo a la PC" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+</div>
+</div>
+</div>
+<div id="msg"></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/control.js') }}"></script>{% endblock %}

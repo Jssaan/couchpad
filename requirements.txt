@@ -1,0 +1,12 @@
+flask
+psutil
+waitress
+pycaw
+comtypes
+pywin32
+pystray
+pillow
+winrt-Windows.Media.Control
+winrt-Windows.Foundation
+winrt-Windows.Foundation.Collections
+mss

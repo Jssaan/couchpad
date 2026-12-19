@@ -1,0 +1,2 @@
+#list li span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#list li span.mut{flex:none;white-space:nowrap;font-size:.78rem;font-variant-numeric:tabular-nums}
