@@ -33,7 +33,7 @@ the phone's browser, no app to install.
 ## Install (from source)
 
 ```powershell
-git clone https://github.com/<you>/couchpad.git
+git clone https://github.com/Jssaan/couchpad.git
 cd couchpad
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt

@@ -33,7 +33,7 @@ navegador del celular, sin instalar ninguna app.
 ## Instalar (desde el código)
 
 ```powershell
-git clone https://github.com/<vos>/couchpad.git
+git clone https://github.com/Jssaan/couchpad.git
 cd couchpad
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
