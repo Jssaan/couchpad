@@ -4,7 +4,7 @@ from datetime import timedelta
 
 from flask import Flask, render_template, request, session
 
-from . import activity_log, auth, core
+from . import activity_log, auth, core, local
 from .api import media, power, remote, system
 from .auth import login_required
 
@@ -16,7 +16,7 @@ app.config.update(
     PERMANENT_SESSION_LIFETIME=timedelta(hours=12),
 )
 
-for bp in (auth.bp, system.bp, power.bp, media.bp, remote.bp):
+for bp in (auth.bp, local.bp, system.bp, power.bp, media.bp, remote.bp):
     app.register_blueprint(bp)
 
 if core.CFG.get("log_activity", True):

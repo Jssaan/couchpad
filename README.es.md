@@ -40,9 +40,17 @@ python -m venv .venv
 .venv\Scripts\python -m couchpad
 ```
 
-La primera vez pide una contraseña (mínimo 8 caracteres) y muestra la
-dirección para abrir en el celular, por ejemplo `http://192.168.0.15:8765`.
-Aparece un ícono en la bandeja, al lado del reloj.
+Se abre una ventana en la PC con un **código QR**: lo escaneás con la cámara
+del celular y listo, sin contraseña. Aparece un ícono en la bandeja, al lado
+del reloj; su opción **"Vincular un celular…"** vuelve a mostrar el QR y la
+lista de celulares vinculados.
+
+También podés escribir en el navegador del celular la dirección que muestra
+la ventana (por ejemplo `192.168.0.15:8765`) y tocar **"Vincular este
+celular"**: en la PC aparece un aviso con un código de 4 números para
+permitir o rechazar.
+
+¿Preferís contraseña? `python -m couchpad --set-password` (opcional).
 
 ### Firewall de Windows
 
@@ -68,7 +76,10 @@ en `shell:startup` que ejecute:
 
 - Solo red local: se rechazan conexiones desde IPs públicas. **No** abras el
   puerto en el router.
-- Contraseña guardada como hash; 5 intentos fallidos bloquean el ingreso 5 minutos.
+- Los celulares se vinculan desde la PC (QR o aviso para aceptar). Cada uno
+  guarda un token aleatorio en una cookie; acá solo queda su hash SHA-256, y
+  quitar un celular de la lista le corta el acceso en el momento.
+- Contraseña opcional guardada como hash; 5 intentos fallidos la bloquean 5 minutos.
 - Cookie de sesión HttpOnly/SameSite, token CSRF en todas las acciones y una
   política de seguridad (CSP) que solo permite los scripts propios.
 - El tráfico va sin cifrar dentro de tu red: usalo en redes de confianza.
@@ -96,9 +107,7 @@ La estructura del código está explicada en el [README en inglés](README.md#pr
 ## Próximos pasos
 
 1. ~~Ordenar el proyecto~~
-2. **Primer uso fácil:** ventana de bienvenida con QR, vinculación del
-   celular aprobada en la PC, lista de celulares vinculados, "Mostrar QR" en
-   la bandeja.
+2. ~~Primer uso fácil: vincular con QR, aceptar en la PC, lista de celulares~~
 3. **Instalador:** un `.exe` que configura el firewall y el arranque con
    Windows, publicado automáticamente en GitHub Releases.
 4. HTTPS, interfaz en inglés, macOS.

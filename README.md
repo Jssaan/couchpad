@@ -40,9 +40,15 @@ python -m venv .venv
 .venv\Scripts\python -m couchpad
 ```
 
-The first run asks for a password (min. 8 characters) and prints the address
-to open on your phone, e.g. `http://192.168.0.15:8765`. A tray icon appears
-next to the clock.
+A window opens on the PC with a **QR code**: scan it with your phone's camera
+and you're in, no password needed. A tray icon appears next to the clock;
+its **"Pair a phone…"** entry shows the QR again and lists paired phones.
+
+You can also type the address shown in the window (e.g. `192.168.0.15:8765`)
+in the phone's browser and tap **"Pair this phone"**: the PC shows a
+notification with a 4-digit code to allow or deny.
+
+Prefer a password? `python -m couchpad --set-password` (optional).
 
 ### Windows Firewall
 
@@ -68,7 +74,10 @@ itself down after a few minutes without use. Create a shortcut in
 
 - Local network only: requests from public IPs are rejected. **Do not**
   forward the port on your router.
-- Password stored as a hash; 5 failed attempts lock the login for 5 minutes.
+- Phones are paired from the PC (QR or approval notification). Each one
+  keeps a random token in a cookie; only its SHA-256 hash is stored, and
+  removing a phone from the list cuts its access immediately.
+- Optional password stored as a hash; 5 failed attempts lock it for 5 minutes.
 - Session cookie is HttpOnly/SameSite, every action requires a CSRF token,
   and a strict Content Security Policy only allows Couchpad's own scripts.
 - Traffic is plain HTTP inside your network — use it on networks you trust.
@@ -88,7 +97,12 @@ performance from a game.
 ```
 couchpad/
   app.py          web server, security headers, pages
-  auth.py         login, CSRF, lockout
+  auth.py         who can get in: paired phones, optional password, CSRF
+  devices.py      paired phones (hashed tokens)
+  pairing.py      QR links and approval requests
+  local.py        endpoints only the PC's own window can use
+  welcome.py      the window with the QR code
+  pair_popup.py   the "allow this phone?" notification
   core.py         shared state (config, idle tracking)
   config.py       data folder and settings (standard library only)
   api/            JSON endpoints: power, system, media, remote
@@ -112,8 +126,7 @@ tests/            pytest suite (uses a temporary data folder)
 ## Roadmap
 
 1. ~~Clean project structure~~
-2. **Easy first run** — welcome window with a QR code, phone pairing approved
-   on the PC, list of paired devices, "Show QR" in the tray.
+2. ~~Easy first run: QR pairing, approval on the PC, paired devices list~~
 3. **Installer** — one `.exe` that sets up the firewall rule and autostart;
    builds published automatically on GitHub Releases.
 4. HTTPS, English UI, macOS.

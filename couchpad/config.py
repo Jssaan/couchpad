@@ -1,6 +1,7 @@
 """Configuración y carpeta de datos de Couchpad.
 
-Todo lo que es del usuario (contraseña, registro de actividad, log) vive en
+Todo lo que es del usuario (celulares vinculados, contraseña opcional,
+registro de actividad, log) vive en
 una carpeta propia, fuera del código:
 
     Windows: %APPDATA%\\Couchpad
@@ -78,7 +79,8 @@ def save(cfg):
     tmp.replace(CONFIG_PATH)  # nunca queda un archivo a medio escribir
 
 
-def new_config(password_hash):
+def new_config(password_hash=None):
+    """Sin contraseña: se entra vinculando el celular (QR o aviso en la PC)."""
     return {"password_hash": password_hash, "secret_key": secrets.token_hex(32), **DEFAULTS}
 
 

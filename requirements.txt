@@ -10,3 +10,4 @@ winrt-Windows.Media.Control
 winrt-Windows.Foundation
 winrt-Windows.Foundation.Collections
 mss
+qrcode

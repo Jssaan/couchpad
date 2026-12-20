@@ -1,10 +1,34 @@
 {% extends "base.html" %}
 {% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">{% endblock %}
 {% block body %}
-<form method="post" class="card">
+<main class="card">
 <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#111113" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-<h2>Couchpad</h2><div class="sub">Ingresá tu contraseña para continuar</div>
-<input type="password" name="password" placeholder="Contraseña" autofocus autocomplete="current-password">
-{% if error %}<div class="err">{{ error }}</div>{% endif %}
-<button class="primary">Entrar</button></form>
+<h2>Couchpad</h2>
+
+<section id="start">
+  <div class="sub">Vinculá este celular con tu PC</div>
+  <button id="pair" class="primary" type="button">Vincular este celular</button>
+  <div class="hint">Vas a tener que aceptar en la PC. Si tenés la PC a mano, también podés escanear el código QR que muestra Couchpad.</div>
+</section>
+
+<section id="wait" hidden>
+  <div class="sub">Aceptá la solicitud en la PC</div>
+  <div class="code" id="code">····</div>
+  <div class="hint">Fijate que en la PC aparezca este mismo código.</div>
+  <button id="cancel" type="button">Cancelar</button>
+</section>
+
+<div class="err" id="err"{% if not error %} hidden{% endif %}>{{ error or '' }}</div>
+
+{% if has_password %}
+<details>
+  <summary>Entrar con contraseña</summary>
+  <form method="post">
+    <input type="password" name="password" placeholder="Contraseña" autocomplete="current-password">
+    <button>Entrar</button>
+  </form>
+</details>
+{% endif %}
+</main>
 {% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/login.js') }}"></script>{% endblock %}

@@ -1,6 +1,7 @@
 """Estado compartido del panel: configuración cargada, uso (para el modo a
 pedido) y utilidades de red."""
 import platform
+import secrets
 import socket
 import threading
 import time
@@ -13,6 +14,9 @@ CFG = config.load()
 if CFG is None:
     raise RuntimeError("Couchpad todavía no está configurado: corré "
                        "`python -m couchpad` una vez para crear la contraseña.")
+
+# Clave de esta ejecución para la ventana de la PC (ver local.py).
+ADMIN_TOKEN = secrets.token_urlsafe(24)
 
 # ------------------------------------------------------------- uso
 # Modo "a pedido": si nadie usa el panel por idle_minutes, se apaga.

@@ -1,8 +1,8 @@
 """Couchpad con ícono en la bandeja del sistema (al lado del reloj).
 
 No es invisible a propósito: mientras el panel está encendido se ve su
-ícono, con un menú para abrirlo en el navegador, copiar la dirección o
-apagarlo.
+ícono, con un menú para vincular un celular (QR), abrirlo en el navegador,
+copiar la dirección o apagarlo.
 
 --on-demand (lo usa el portero): se apaga solo tras unos minutos sin uso.
 """
@@ -12,25 +12,28 @@ import threading
 import time
 import webbrowser
 
-from . import core
+from . import core, devices, icon as app_icon, windows
 from .api import power
 from .app import serve
 from .winapi import win_native as win
 
 try:
     import pystray
-    from PIL import Image, ImageDraw
 except ImportError:
     pystray = None
 
 
-def make_icon_image():
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    d.rounded_rectangle((4, 4, 60, 60), radius=14, fill=(212, 212, 216, 255))
-    d.rectangle((18, 24, 46, 40), fill=(17, 17, 19, 255))
-    d.rectangle((26, 40, 38, 46), fill=(17, 17, 19, 255))
-    return img
+_welcome = {"proc": None}
+
+
+def show_welcome():
+    """Ventana con el QR y los celulares vinculados (una sola a la vez)."""
+    p = _welcome["proc"]
+    if p is not None and p.poll() is None:
+        return
+    port = core.CFG.get("port", 8765)
+    _welcome["proc"] = windows.spawn("welcome", f"http://127.0.0.1:{port}",
+                                     env={"COUCHPAD_ADMIN_TOKEN": core.ADMIN_TOKEN})
 
 
 def watchdog(icon, idle_limit):
@@ -51,12 +54,16 @@ def watchdog(icon, idle_limit):
     icon.stop() if icon else os._exit(0)
 
 
-def main():
+def main(first_run=False):
     on_demand = "--on-demand" in sys.argv
     idle_min = core.CFG.get("idle_minutes", 5)
     win.lower_priority()
     threading.Thread(target=serve, daemon=True).start()
     print(f"Couchpad listo. Desde el celular (misma WiFi): {core.url()}", flush=True)
+    # Primera vez (o nadie vinculado todavía): muestra el QR para empezar.
+    if first_run or (not on_demand and devices.count() == 0
+                     and not core.CFG.get("password_hash")):
+        threading.Timer(1.0, show_welcome).start()
 
     if pystray is None:
         # Sin pystray no hay bandeja: igual sigue corriendo el servidor.
@@ -64,6 +71,9 @@ def main():
             watchdog(None, idle_min * 60)
         threading.Event().wait()
         return
+
+    def on_pair(icon, item):
+        show_welcome()
 
     def on_open(icon, item):
         webbrowser.open(core.url())
@@ -81,11 +91,12 @@ def main():
     title = (f"Couchpad: activo (se apaga tras {idle_min} min sin uso)"
              if on_demand else "Couchpad")
     menu = pystray.Menu(
-        pystray.MenuItem("Abrir Couchpad", on_open, default=True),
+        pystray.MenuItem("Vincular un celular…", on_pair, default=True),
+        pystray.MenuItem("Abrir en este navegador", on_open),
         pystray.MenuItem("Copiar dirección", on_copy),
         pystray.MenuItem("Apagar Couchpad ahora" if on_demand else "Salir", on_quit),
     )
-    icon = pystray.Icon("couchpad", make_icon_image(), title, menu)
+    icon = pystray.Icon("couchpad", app_icon.image(), title, menu)
     if on_demand:
         threading.Thread(target=watchdog, args=(icon, idle_min * 60), daemon=True).start()
     icon.run()
