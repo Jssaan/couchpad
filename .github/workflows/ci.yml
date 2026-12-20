@@ -17,6 +17,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt -r requirements-dev.txt
       - name: Revisar código (pyflakes)
-        run: python -m pyflakes couchpad tests launcher.py
+        run: python -m pyflakes couchpad tests packaging/entry.py packaging/make_icon.py packaging/make_version.py
       - name: Pruebas
         run: python -m pytest -q

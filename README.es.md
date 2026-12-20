@@ -83,10 +83,10 @@ netsh advfirewall firewall add rule name="Couchpad" dir=in action=allow protocol
 desde el código, ~40 MB como .exe) que espera al celular. Cuando abrís la
 página arranca el panel completo, que se apaga solo tras unos minutos sin
 uso. El instalador lo configura; desde el código, creá un acceso directo en
-`shell:startup` que ejecute:
+`shell:startup` que ejecute (con la carpeta del repo en "Iniciar en"):
 
 ```
-<repo>\.venv\Scripts\pythonw.exe "<repo>\launcher.py"
+<repo>\.venv\Scripts\pythonw.exe -m couchpad --background
 ```
 
 ## Seguridad

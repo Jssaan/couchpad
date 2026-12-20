@@ -58,7 +58,10 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
   Flags: uninsdeletevalue; Tasks: autostart
 
 [Run]
-; Firewall: solo redes privadas y solo este programa.
+; Firewall: solo redes privadas y solo este programa. "Panel PC" era el
+; nombre de versiones anteriores a Couchpad: se quita si existe.
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Panel PC"""; \
+  Flags: runhidden; StatusMsg: "{cm:Firewall}"
 Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Couchpad"""; \
   Flags: runhidden; StatusMsg: "{cm:Firewall}"
 Filename: "{sys}\netsh.exe"; \
