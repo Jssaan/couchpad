@@ -24,13 +24,28 @@ the phone's browser, no app to install.
 - **Screenshot** — capture any monitor on demand.
 - **Activity** — optional log of apps opened/closed (process names only, never keystrokes).
 
-## Requirements
+## Install
 
-- Windows 10 or 11
-- Python 3.10+ (an installer is planned, see the roadmap)
-- Phone and PC on the same network
+1. Download **`Couchpad-Setup-x.y.z.exe`** from
+   [Releases](https://github.com/Jssaan/couchpad/releases) and run it.
+   Windows 10 or 11, 64-bit. No Python needed.
+2. When it finishes, a window with a **QR code** opens: scan it with your
+   phone's camera (same Wi‑Fi as the PC). Done.
 
-## Install (from source)
+The installer allows Couchpad through Windows Firewall (private networks
+only) and, if you keep the box checked, starts it with Windows: it waits for
+your phone using almost nothing and opens the full panel only when you visit
+it. To see the QR again, open **Couchpad** from the Start menu.
+
+> Windows may show "Windows protected your PC" because the installer isn't
+> code-signed yet: click **More info → Run anyway**.
+
+Uninstalling removes the firewall rule and autostart. Your data stays in
+`%APPDATA%\Couchpad` (delete that folder to remove it too).
+
+## Run from source
+
+Python 3.10+:
 
 ```powershell
 git clone https://github.com/Jssaan/couchpad.git
@@ -40,7 +55,7 @@ python -m venv .venv
 .venv\Scripts\python -m couchpad
 ```
 
-A window opens on the PC with a **QR code**: scan it with your phone's camera
+The same QR window opens on the PC: scan it with your phone's camera
 and you're in, no password needed. A tray icon appears next to the clock;
 its **"Pair a phone…"** entry shows the QR again and lists paired phones.
 
@@ -52,8 +67,9 @@ Prefer a password? `python -m couchpad --set-password` (optional).
 
 ### Windows Firewall
 
-If the phone can't connect, allow the port once (as administrator) and make
-sure your Wi‑Fi network is set to **Private**:
+The installer does this for you. From source, if the phone can't connect,
+allow the port once (as administrator) and make sure your Wi‑Fi network is
+set to **Private**:
 
 ```powershell
 netsh advfirewall firewall add rule name="Couchpad" dir=in action=allow protocol=TCP localport=8765 profile=private
@@ -61,9 +77,10 @@ netsh advfirewall firewall add rule name="Couchpad" dir=in action=allow protocol
 
 ### Start with Windows (on demand)
 
-`launcher.py` is a tiny standard-library "doorman" (~15 MB RAM, 0 % CPU) that
-waits for your phone. When you open the page it starts Couchpad, which shuts
-itself down after a few minutes without use. Create a shortcut in
+`couchpad --background` is a tiny "doorman" (0 % CPU, ~15 MB RAM from source,
+~40 MB as the .exe) that waits for your phone. When you open the page it
+starts the full panel, which shuts itself down after a few minutes without
+use. The installer sets this up; from source, create a shortcut in
 `shell:startup` that runs:
 
 ```
@@ -112,6 +129,7 @@ couchpad/
   tray.py         tray icon / on-demand mode
   launcher.py     the "doorman"
   countdown_popup.py  the cancel notification on the PC
+packaging/        PyInstaller recipe and Inno Setup installer
 tests/            pytest suite (uses a temporary data folder)
 ```
 
@@ -123,12 +141,27 @@ tests/            pytest suite (uses a temporary data folder)
 .venv\Scripts\python -m pyflakes couchpad tests
 ```
 
+## Releasing
+
+Bump `__version__` in `couchpad/__init__.py` (and `pyproject.toml`), then
+push a tag: `git tag v0.2.0 && git push --tags`. GitHub Actions runs the
+tests, builds `Couchpad.exe`, checks that it starts, compiles the installer
+and publishes it on Releases. To build locally you need
+[Inno Setup 6](https://jrsoftware.org/isinfo.php):
+
+```powershell
+.venv\Scripts\pip install -r requirements-build.txt
+.venv\Scripts\python packaging\make_icon.py
+.venv\Scripts\python packaging\make_version.py
+.venv\Scripts\python -m PyInstaller --noconfirm packaging\couchpad.spec
+iscc /DAppVersion=0.1.0 packaging\couchpad.iss
+```
+
 ## Roadmap
 
 1. ~~Clean project structure~~
 2. ~~Easy first run: QR pairing, approval on the PC, paired devices list~~
-3. **Installer** — one `.exe` that sets up the firewall rule and autostart;
-   builds published automatically on GitHub Releases.
+3. ~~Installer with firewall rule and autostart, built by GitHub Actions~~
 4. HTTPS, English UI, macOS.
 
 ## License

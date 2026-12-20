@@ -1,14 +1,12 @@
 """Energía: apagar, reiniciar, suspender y bloquear, siempre con cuenta
 regresiva y aviso en la PC para poder cancelar."""
-import os
-import subprocess
 import sys
 import threading
 import time
-from pathlib import Path
 
 from flask import Blueprint, jsonify, request
 
+from .. import windows
 from ..auth import login_required
 from ..core import IS_WINDOWS
 from ..winapi import win_native as win
@@ -26,7 +24,6 @@ MAX_TIMER_MIN = 24 * 60
 _ACTIONS = {"shutdown": "apagar", "restart": "reiniciar", "sleep": "suspender", "lock": "bloquear"}
 _POPUP_TEXT = {"shutdown": "La PC se va a apagar", "restart": "La PC se va a reiniciar",
                "sleep": "La PC se va a suspender", "lock": "La PC se va a bloquear"}
-_POPUP_SCRIPT = str(Path(__file__).resolve().parent.parent / "countdown_popup.py")
 _pw = {"action": None, "at": None, "timers": [], "close_popup": None, "gen": 0, "cancelled_pc": None}
 _pw_lock = threading.Lock()
 
@@ -55,26 +52,7 @@ def _popup_cancelled(gen):
 
 def _start_popup(action, deadline, gen):
     """Abre el aviso en la PC. Devuelve una función para cerrarlo."""
-    text = _POPUP_TEXT[action]
-    if getattr(sys, "frozen", False):
-        # .exe de PyInstaller: no hay intérprete aparte, va en un hilo
-        from .. import countdown_popup
-        stop = threading.Event()
-
-        def run():
-            try:
-                if countdown_popup.show(text, deadline, stop):
-                    _popup_cancelled(gen)
-            except Exception as e:
-                print(f"aviso de energía: {e}", file=sys.stderr)
-        threading.Thread(target=run, daemon=True).start()
-        return stop.set
-    exe = sys.executable
-    w = os.path.join(os.path.dirname(exe), "pythonw.exe")
-    if os.path.exists(w):
-        exe = w  # sin ventana de consola
-    proc = subprocess.Popen([exe, _POPUP_SCRIPT, text, str(deadline)],
-                            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    proc = windows.spawn("countdown", _POPUP_TEXT[action], str(deadline))
 
     def watch():
         if proc.wait() == 2:

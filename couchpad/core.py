@@ -18,6 +18,9 @@ if CFG is None:
 # Clave de esta ejecución para la ventana de la PC (ver local.py).
 ADMIN_TOKEN = secrets.token_urlsafe(24)
 
+# Lo define la bandeja: abre la ventana del QR (ver app.show_welcome).
+on_show_welcome = None
+
 # ------------------------------------------------------------- uso
 # Modo "a pedido": si nadie usa el panel por idle_minutes, se apaga.
 _last_use = time.monotonic()

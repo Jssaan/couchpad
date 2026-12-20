@@ -50,6 +50,18 @@ def headers(resp):
     return resp
 
 
+# ------------------------------------------------- pedido desde esta PC
+@app.route("/__couchpad/welcome", methods=["POST"])
+def show_welcome():
+    """Abrir Couchpad otra vez (menú Inicio) con el panel ya encendido:
+    muestra la ventana del QR en vez de arrancar un segundo panel."""
+    if request.remote_addr not in ("127.0.0.1", "::1") or request.headers.get("X-Couchpad") != "1":
+        return "Forbidden", 403
+    if core.on_show_welcome:
+        core.on_show_welcome()
+    return "couchpad"
+
+
 # ----------------------------------------------------------------- páginas
 @app.route("/")
 @login_required

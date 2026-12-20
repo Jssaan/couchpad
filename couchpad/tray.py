@@ -54,15 +54,38 @@ def watchdog(icon, idle_limit):
     icon.stop() if icon else os._exit(0)
 
 
+def port_free(port):
+    import socket
+    try:
+        socket.create_server(("0.0.0.0", port)).close()
+        return True
+    except OSError:
+        return False
+
+
+def message(text):
+    try:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, text, "Couchpad", 0x40)
+    except Exception:
+        print(text, file=sys.stderr)
+
+
 def main(first_run=False):
     on_demand = "--on-demand" in sys.argv
     idle_min = core.CFG.get("idle_minutes", 5)
+    port = core.CFG.get("port", 8765)
+    if not port_free(port):
+        message(f"El puerto {port} está ocupado por otro programa, así que Couchpad "
+                f"no puede arrancar. Cerralo o cambiá \"port\" en {core.config.CONFIG_PATH}.")
+        return
+    core.on_show_welcome = show_welcome
     win.lower_priority()
     threading.Thread(target=serve, daemon=True).start()
     print(f"Couchpad listo. Desde el celular (misma WiFi): {core.url()}", flush=True)
     # Primera vez (o nadie vinculado todavía): muestra el QR para empezar.
-    if first_run or (not on_demand and devices.count() == 0
-                     and not core.CFG.get("password_hash")):
+    if first_run or "--welcome" in sys.argv or (not on_demand and devices.count() == 0
+                                                and not core.CFG.get("password_hash")):
         threading.Timer(1.0, show_welcome).start()
 
     if pystray is None:

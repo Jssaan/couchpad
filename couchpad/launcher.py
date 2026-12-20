@@ -10,6 +10,12 @@ Mientras espera está bloqueado esperando una conexión: 0 % de CPU y unos
   3. Espera a que el panel se apague (lo hace solo tras unos minutos sin
      uso, o desde el ícono) y vuelve a esperar.
 
+Si desde esta misma PC llega POST /__couchpad/welcome (abriste Couchpad
+desde el menú Inicio), arranca el panel mostrando la ventana del QR.
+
+    Couchpad.exe --background [--welcome]
+    python -m couchpad --background [--welcome]
+
 Solo usa la librería estándar a propósito, para pesar lo mínimo.
 """
 import ctypes
@@ -42,9 +48,9 @@ const dest=__DEST__;let n=0;
 </script></body></html>"""
 
 
-def single_instance():
-    """Evita que corran dos porteros a la vez."""
-    ctypes.windll.kernel32.CreateMutexW(None, False, "Couchpad_Launcher")
+def single_instance(port):
+    """Evita que corran dos porteros a la vez en el mismo puerto."""
+    ctypes.windll.kernel32.CreateMutexW(None, False, f"Couchpad_Launcher_{port}")
     return ctypes.windll.kernel32.GetLastError() != 183  # ERROR_ALREADY_EXISTS
 
 
@@ -65,8 +71,12 @@ def is_local(addr):
         return False
 
 
+WELCOME_PATH = "/__couchpad/welcome"
+
+
 def wait_for_visit(p):
-    """Bloquea (sin consumir CPU) hasta que alguien de la red local se conecte."""
+    """Bloquea (sin consumir CPU) hasta que alguien de la red local se conecte.
+    Devuelve True si fue el pedido de mostrar el QR (desde esta PC)."""
     while True:
         try:
             srv = socket.create_server(("0.0.0.0", p))
@@ -84,35 +94,48 @@ def wait_for_visit(p):
                     first = conn.recv(4096).decode("latin-1").split("\r\n", 1)[0]
                 except OSError:
                     first = ""
-                body = STARTING_HTML.replace("__DEST__", json.dumps(safe_dest(first))).encode()
+                welcome = (first.startswith(f"POST {WELCOME_PATH} ")
+                           and ipaddress.ip_address(addr).is_loopback)
+                if welcome:
+                    body = b"couchpad"
+                else:
+                    body = STARTING_HTML.replace("__DEST__", json.dumps(safe_dest(first))).encode()
                 try:
                     conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
                                  b"Cache-Control: no-store\r\nConnection: close\r\n"
                                  b"Content-Length: " + str(len(body)).encode() + b"\r\n\r\n" + body)
                 except OSError:
                     pass
-            return  # al salir del with se suelta el puerto para el panel
+            return welcome  # al salir del with se suelta el puerto para el panel
 
 
-def run_panel():
-    """Arranca el panel completo y espera (sin consumir CPU) a que se apague."""
+def panel_command(*extra):
+    if getattr(sys, "frozen", False):  # Couchpad.exe
+        return [sys.executable, "--on-demand", *extra]
     exe = Path(sys.executable)
     pyw = exe.with_name("pythonw.exe")
+    return [str(pyw if pyw.exists() else exe), "-m", "couchpad", "--on-demand", *extra]
+
+
+def run_panel(welcome=False):
+    """Arranca el panel completo y espera (sin consumir CPU) a que se apague."""
     with open(config.LOG_PATH, "w", encoding="utf-8") as log:  # se pisa en cada arranque
         proc = subprocess.Popen(
-            [str(pyw if pyw.exists() else exe), "-m", "couchpad", "--on-demand"],
+            panel_command(*(["--welcome"] if welcome else [])),
             cwd=str(config.ROOT_DIR), stdout=log, stderr=subprocess.STDOUT,
             creationflags=subprocess.CREATE_NO_WINDOW)
         proc.wait()
 
 
-def main():
-    if not single_instance():
-        return
+def main(welcome=False):
     p = config.port()
+    if not single_instance(p):
+        return
     while True:
-        wait_for_visit(p)
-        run_panel()
+        if not welcome:
+            welcome = wait_for_visit(p)
+        run_panel(welcome)
+        welcome = False
         time.sleep(1)
 
 

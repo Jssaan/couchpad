@@ -16,6 +16,7 @@ venv/
 build/
 dist/
 *.spec
+!packaging/couchpad.spec
 
 # --- Editores / sistema
 .idea/

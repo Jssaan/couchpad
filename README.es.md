@@ -24,13 +24,28 @@ navegador del celular, sin instalar ninguna app.
 - **Actividad:** registro opcional de apps abiertas/cerradas (solo nombres
   de procesos, nunca teclas).
 
-## Requisitos
+## Instalar
 
-- Windows 10 u 11
-- Python 3.10 o más nuevo (hay un instalador planeado, ver "Próximos pasos")
-- Celular y PC en la misma red
+1. Bajá **`Couchpad-Setup-x.y.z.exe`** desde
+   [Releases](https://github.com/Jssaan/couchpad/releases) y ejecutalo.
+   Windows 10 u 11 de 64 bits. No hace falta Python.
+2. Al terminar se abre una ventana con un **código QR**: escanealo con la
+   cámara del celular (en la misma WiFi que la PC). Listo.
 
-## Instalar (desde el código)
+El instalador habilita Couchpad en el firewall de Windows (solo redes
+privadas) y, si dejás tildada la casilla, lo inicia con Windows: espera al
+celular casi sin consumir nada y abre el panel completo solo cuando entrás.
+Para ver el QR de nuevo, abrí **Couchpad** desde el menú Inicio.
+
+> Windows puede mostrar "Windows protegió su PC" porque el instalador
+> todavía no está firmado: tocá **Más información → Ejecutar de todas formas**.
+
+Al desinstalar se quitan la regla del firewall y el inicio automático. Tus
+datos quedan en `%APPDATA%\Couchpad` (borrá esa carpeta si querés sacarlos).
+
+## Usar desde el código
+
+Con Python 3.10 o más nuevo:
 
 ```powershell
 git clone https://github.com/Jssaan/couchpad.git
@@ -40,7 +55,7 @@ python -m venv .venv
 .venv\Scripts\python -m couchpad
 ```
 
-Se abre una ventana en la PC con un **código QR**: lo escaneás con la cámara
+Se abre la misma ventana con el QR: lo escaneás con la cámara
 del celular y listo, sin contraseña. Aparece un ícono en la bandeja, al lado
 del reloj; su opción **"Vincular un celular…"** vuelve a mostrar el QR y la
 lista de celulares vinculados.
@@ -54,8 +69,9 @@ permitir o rechazar.
 
 ### Firewall de Windows
 
-Si el celular no conecta, permití el puerto una vez (como administrador) y
-fijate que tu red WiFi esté como **Privada**:
+El instalador lo hace solo. Desde el código, si el celular no conecta,
+permití el puerto una vez (como administrador) y fijate que tu red WiFi esté
+como **Privada**:
 
 ```powershell
 netsh advfirewall firewall add rule name="Couchpad" dir=in action=allow protocol=TCP localport=8765 profile=private
@@ -63,10 +79,11 @@ netsh advfirewall firewall add rule name="Couchpad" dir=in action=allow protocol
 
 ### Iniciar con Windows (a pedido)
 
-`launcher.py` es un "portero" mínimo (~15 MB de RAM, 0 % de CPU, solo
-librería estándar) que espera al celular. Cuando abrís la página arranca
-Couchpad, que se apaga solo tras unos minutos sin uso. Creá un acceso directo
-en `shell:startup` que ejecute:
+`couchpad --background` es un "portero" mínimo (0 % de CPU; ~15 MB de RAM
+desde el código, ~40 MB como .exe) que espera al celular. Cuando abrís la
+página arranca el panel completo, que se apaga solo tras unos minutos sin
+uso. El instalador lo configura; desde el código, creá un acceso directo en
+`shell:startup` que ejecute:
 
 ```
 <repo>\.venv\Scripts\pythonw.exe "<repo>\launcher.py"
@@ -102,14 +119,14 @@ Windows 11, así nunca le saca rendimiento a un juego.
 .venv\Scripts\python -m pyflakes couchpad tests
 ```
 
-La estructura del código está explicada en el [README en inglés](README.md#project-layout).
+La estructura del código y cómo publicar una versión están en el
+[README en inglés](README.md#project-layout).
 
 ## Próximos pasos
 
 1. ~~Ordenar el proyecto~~
 2. ~~Primer uso fácil: vincular con QR, aceptar en la PC, lista de celulares~~
-3. **Instalador:** un `.exe` que configura el firewall y el arranque con
-   Windows, publicado automáticamente en GitHub Releases.
+3. ~~Instalador con firewall e inicio con Windows, armado por GitHub Actions~~
 4. HTTPS, interfaz en inglés, macOS.
 
 ## Licencia

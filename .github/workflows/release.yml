@@ -1,0 +1,71 @@
+name: Instalador
+
+# Con una etiqueta vX.Y.Z publica el instalador en GitHub Releases.
+# A mano (Actions → Instalador → Run workflow) solo lo arma, para probarlo.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt -r requirements-build.txt
+      - name: Pruebas
+        run: python -m pytest -q
+      - name: Versión
+        id: ver
+        shell: bash
+        run: |
+          python packaging/make_version.py version.out
+          v=$(cat version.out)
+          if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF_NAME#v}" != "$v" ]]; then
+            echo "La etiqueta $GITHUB_REF_NAME no coincide con __version__ = $v"; exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Armar Couchpad.exe
+        run: |
+          python packaging/make_icon.py
+          python -m PyInstaller --noconfirm --clean --distpath dist --workpath build/pyinstaller packaging/couchpad.spec
+      - name: Probar que el .exe arranca
+        shell: pwsh
+        run: |
+          $env:COUCHPAD_DATA_DIR = "$env:RUNNER_TEMP\couchpad-data"
+          $p = Start-Process dist\Couchpad\Couchpad.exe -ArgumentList "--background" -PassThru
+          Start-Sleep 4
+          $r = Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing
+          if ($r.Content -notmatch "Iniciando Couchpad") { throw "el portero no respondió" }
+          Start-Sleep 10
+          $r = Invoke-WebRequest http://127.0.0.1:8765/login -UseBasicParsing
+          if ($r.Content -notmatch "Vincular este celular") { throw "el panel no arrancó" }
+          Get-Process Couchpad | Stop-Process -Force
+      - name: Armar instalador
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=${{ steps.ver.outputs.version }}" packaging\couchpad.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Couchpad-Setup-${{ steps.ver.outputs.version }}
+          path: dist/Couchpad-Setup-*.exe
+      - name: Publicar en Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/Couchpad-Setup-*.exe \
+            --title "Couchpad $GITHUB_REF_NAME" --generate-notes

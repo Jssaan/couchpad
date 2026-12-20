@@ -31,6 +31,9 @@ def run(name, args):
     if name == "pair":
         from . import pair_popup
         sys.exit(pair_popup.main(args))
+    if name == "countdown":
+        from . import countdown_popup
+        sys.exit(2 if countdown_popup.show(args[0], float(args[1])) else 0)
     if name == "welcome":
         from . import welcome
         sys.exit(welcome.main(args))

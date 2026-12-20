@@ -5,12 +5,11 @@ suspender o bloquear: queda siempre visible abajo a la derecha y, si
 tocás "Cancelar", la acción no se hace.
 
 Se usa como programa aparte (así su ventana no se mezcla con el servidor):
-    pythonw countdown_popup.py "La PC se va a apagar" <deadline>
+    python -m couchpad --ui countdown "La PC se va a apagar" <deadline>
 donde <deadline> es la hora (time.time()) en la que se ejecuta la acción.
 Sale con código 2 si lo cancelaron y 0 si la cuenta llegó a cero.
 """
 import math
-import sys
 import time
 
 BG, CARD, LINE = "#171718", "#212123", "#333336"
@@ -83,6 +82,3 @@ def show(text, deadline, stop=None):
     root.mainloop()
     return state["cancel"]
 
-
-if __name__ == "__main__":
-    sys.exit(2 if show(sys.argv[1], float(sys.argv[2])) else 0)

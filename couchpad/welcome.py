@@ -13,6 +13,8 @@ import urllib.request
 BG, CARD, CARD2, LINE = "#0d0d0e", "#171718", "#212123", "#2a2a2d"
 FG, MUT, BTN, BTN_FG, OK = "#ececee", "#8e8e93", "#e4e4e7", "#111113", "#d4d4d8"
 REFRESH_MS = 2000
+SAME_WIFI = ("El celular tiene que estar en la misma red WiFi que esta PC.\n"
+             "¿No conecta? En Windows, esa red tiene que estar como \"Privada\".")
 
 
 def _ago(ts):
@@ -90,7 +92,7 @@ def main(args):
     url_label.pack()
     copied = tk.Label(card, text="", bg=CARD, fg=MUT, font=(font, 8))
     copied.pack()
-    hint = tk.Label(card, text="El celular tiene que estar en la misma red WiFi que esta PC.",
+    hint = tk.Label(card, text=SAME_WIFI,
                     bg=CARD, fg=MUT, font=(font, 9), wraplength=W - pad * 3)
     hint.pack(pady=(0, px(14)))
 
@@ -148,7 +150,7 @@ def main(args):
             url_label.config(text=s["url"].replace("http://", ""))
             hint.config(text=("Esta PC no está conectada a una red: conectala al WiFi."
                               if s.get("offline") else
-                              "El celular tiene que estar en la misma red WiFi que esta PC."))
+                              SAME_WIFI))
             if s["pair_url"] != st["pair_url"]:
                 st["pair_url"] = s["pair_url"]
                 st["photo"] = ImageTk.PhotoImage(qr_image(s["pair_url"], qr_size))
